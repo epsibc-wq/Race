@@ -454,8 +454,8 @@
   }
 
   /* ================== FASSADE (Nacht, emissive Fenster) ================== */
-  function facadeMaterial(seed) {
-    var key = 'facade_' + seed;
+  function facadeMaterial(seed, night) {
+    var key = 'facade_' + seed + (night ? '_n' : '');
     if (cache.has(key)) return cache.get(key);
     var rnd = rngFactory(seed * 17 + 1);
     var albedo = tex('facade_alb_' + seed, 256, 512, function (ctx, w, h) {
@@ -489,10 +489,46 @@
     }, { srgb: true });
     var mat = new THREE.MeshStandardMaterial({
       map: albedo, emissiveMap: emissive, emissive: 0xffffff,
+      emissiveIntensity: night ? 1.0 : 0.12, // Tag: Fenster fast aus, Nacht: voll glühen
       metalness: 0.2, roughness: 0.8
     });
     cache.set(key, mat);
     return mat;
+  }
+
+  /* ================== TRICHTER-Streifen (Warnkegel) ================== */
+  function coneStripe() {
+    if (cache.has('cone')) return cache.get('cone');
+    var t = tex('cone', 64, 128, function (ctx, w, h) {
+      // orang-weiß warnstreifen + Abnutzung
+      ctx.fillStyle = '#e8641e';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#f2f0ea';
+      ctx.fillRect(0, h * 0.34, w, h * 0.18);
+      var rnd = rngFactory(4242);
+      ctx.globalAlpha = 0.25;
+      for (var i = 0; i < 40; i++) {
+        blob(ctx, rnd() * w, rnd() * h, 1 + rnd() * 3, 1 + rnd() * 2, 0, 'rgba(60,40,30,0.5)', 1);
+      }
+      ctx.globalAlpha = 1;
+    }, { srgb: true, wrap: false });
+    cache.set('cone', t);
+    return t;
+  }
+
+  /* ================== KONTAKT-SCHATTEN (radialer Blob unter Fahrzeugen) ================== */
+  function contactShadowTex() {
+    if (cache.has('cshadow')) return cache.get('cshadow');
+    var t = tex('cshadow', 128, 128, function (ctx, w, h) {
+      var g = ctx.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2);
+      g.addColorStop(0, 'rgba(0,0,0,0.55)');
+      g.addColorStop(0.6, 'rgba(0,0,0,0.28)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+    }, { srgb: false, wrap: false });
+    cache.set('cshadow', t);
+    return t;
   }
 
   /* ================== GRAS/ERDBODEN ================== */
@@ -575,6 +611,8 @@
     rustMaterial: rustMaterial,
     concreteMaterial: concreteMaterial,
     facadeMaterial: facadeMaterial,
+    coneStripe: coneStripe,
+    contactShadowTex: contactShadowTex,
     grassMaterial: grassMaterial,
     skyMaterial: skyMaterial,
     _cache: cache

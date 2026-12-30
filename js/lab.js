@@ -71,10 +71,12 @@
   scene.add(stripes);
 
   /* Fassaden im Hintergrund (Nacht-Studie) */
+  var facades = [];
   for (var f = 0; f < 6; f++) {
-    var bld = new THREE.Mesh(new THREE.BoxGeometry(10, 18 + f * 3, 10), TEX.facadeMaterial(f));
+    var bld = new THREE.Mesh(new THREE.BoxGeometry(10, 18 + f * 3, 10), TEX.facadeMaterial(f, false));
     bld.position.set(-45 + f * 18, (18 + f * 3) / 2, -55);
     scene.add(bld);
+    facades.push(bld);
   }
 
   /* ===== Die 4 Studien-Autos: Stage 0..3 nebeneinander ===== */
@@ -194,6 +196,7 @@
     skyMesh = new THREE.Mesh(new THREE.SphereGeometry(200, 24, 16), TEX.skyMaterial(night));
     scene.add(skyMesh);
     scene.environment = buildEnv(); // Reflexionen an Tag/Nacht anpassen
+    facades.forEach(function (b, i) { b.material = TEX.facadeMaterial(i, night); });
     hemi.intensity = night ? 0.25 : 0.75;
     sun.intensity = night ? 0.15 : 1.5;
     scene.fog.color.set(night ? 0x05070f : 0x0c1226);
