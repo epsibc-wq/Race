@@ -160,8 +160,20 @@
   var btnCycle = document.getElementById('b-cycle');
   var btnNight = document.getElementById('b-night');
   var btnTex = document.getElementById('b-tex');
+  var btnBoom = document.getElementById('b-boom');
   var info = document.getElementById('info');
   var stageNames = ['heil', ' stumpfer Lack (Performance-Verlust)', 'Dellen + Teile ab', 'WRACK (Rost/Fehler)'];
+
+  /* 💥 Knall: Trümmer + Flash + Brandspur am Stage-3-Auto (FX-Studie) */
+  btnBoom.addEventListener('click', function () {
+    var wreck = cars[3];
+    var p = wreck.position.clone();
+    p.y = 0.6;
+    FX.debrisBurst(window.__lab.scene, p, { count: 28, color: 0x8a8f98, size: 0.13, speed: 7 });
+    FX.debrisBurst(window.__lab.scene, p, { count: 10, color: 0xb01818, size: 0.18, speed: 5 });
+    FX.flash(window.__lab.scene, p, 3.2);
+    FX.scorchMark(window.__lab.scene, p, 1.8);
+  });
 
   function setStage(s) {
     demoStage = s;
@@ -220,6 +232,7 @@
   function tick() {
     var dt = Math.min(clock.getDelta(), 0.1);
     tAcc += dt;
+    FX.update(dt);
     /* Rauch aufsteigen lassen */
     var pos = smokeGeo.attributes.position.array;
     for (var i = 0; i < N; i++) {
@@ -249,6 +262,6 @@
     renderer.render(scene, camera);
   }
   /* Headless-tauglich: manuell antreibbar */
-  window.__lab = { tick: tick, scene: scene, cars: cars, camera: camera, renderer: renderer, setStage: setStage, TEX: TEX, CAR: CAR };
+  window.__lab = { tick: tick, scene: scene, cars: cars, camera: camera, renderer: renderer, setStage: setStage, TEX: TEX, CAR: CAR, FX: FX };
   (function loop() { requestAnimationFrame(loop); tick(); })();
 })();
