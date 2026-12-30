@@ -531,6 +531,53 @@
     return t;
   }
 
+  /* ================== LIVERY (Startnummern-Roundel + Streifen) ================== */
+  /* Referenz-Niveau (Scandinavian Flick): Startnummern-Roundel + Flanken-Streifen als Decals */
+  function liveryRoundel(num, ringColor) {
+    var key = 'roundel_' + num + '_' + (ringColor || 0);
+    if (cache.has(key)) return cache.get(key);
+    var t = tex(key, 128, 128, function (ctx, w, h) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, w * 0.46, 0, Math.PI * 2);
+      ctx.fillStyle = '#f4f2ec';
+      ctx.fill();
+      ctx.lineWidth = w * 0.05;
+      ctx.strokeStyle = ringColor || '#101014';
+      ctx.stroke();
+      ctx.fillStyle = '#101014';
+      ctx.font = '900 ' + Math.round(w * 0.52) + 'px system-ui, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(num), w / 2, h / 2 + w * 0.02);
+    }, { srgb: true, wrap: false });
+    cache.set(key, t);
+    return t;
+  }
+
+  function liveryStripe(color) {
+    var key = 'livery_' + color;
+    if (cache.has(key)) return cache.get(key);
+    var t = tex(key, 64, 256, function (ctx, w, h) {
+      ctx.clearRect(0, 0, w, h);
+      // zwei Längsstreifen + diagonale Akzentkante (flach, skandinavisch)
+      ctx.fillStyle = color;
+      ctx.fillRect(w * 0.18, 0, w * 0.26, h);
+      ctx.fillRect(w * 0.56, 0, w * 0.14, h);
+      ctx.globalAlpha = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      ctx.lineTo(w, h * 0.72);
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fillStyle = '#101014';
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }, { srgb: true, wrap: false });
+    cache.set(key, t);
+    return t;
+  }
+
   /* ================== GRAS/ERDBODEN ================== */
   function grassMaterial() {
     if (cache.has('grass')) return cache.get('grass');
@@ -613,6 +660,8 @@
     facadeMaterial: facadeMaterial,
     coneStripe: coneStripe,
     contactShadowTex: contactShadowTex,
+    liveryRoundel: liveryRoundel,
+    liveryStripe: liveryStripe,
     grassMaterial: grassMaterial,
     skyMaterial: skyMaterial,
     _cache: cache

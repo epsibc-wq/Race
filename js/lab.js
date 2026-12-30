@@ -83,7 +83,7 @@
   var cars = [];
   var stageColors = [0xc01818, 0x1868c0, 0x18a048, 0xe0a010];
   for (var s = 0; s < 4; s++) {
-    var car = CAR.buildCar({ paint: stageColors[s], L: 4.4, W: 1.9, H: 0.62, wheelR: 0.34, spoke: s === 2 ? 0xd0d4dc : 0x14151a });
+    var car = CAR.buildCar({ paint: stageColors[s], L: 4.4, W: 1.9, H: 0.62, wheelR: 0.34, spoke: s === 2 ? 0xd0d4dc : 0x14151a, number: s + 1, liveryColor: s === 1 ? 0xff6a00 : 0xf2c400 });
     car.position.set(-10.5 + s * 7, 0.62, 0);
     car.rotation.y = Math.PI * 0.06 * (s - 1.5);
     CAR.applyDamageStage(car, s, s + 1);

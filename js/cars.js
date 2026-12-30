@@ -194,6 +194,42 @@
       root.userData.damage.hp[w] = 100;
     });
     root.userData.cfg = cfg;
+
+    /* ===== LIVERY (flach, skandinavisch): Flanken-Streifen + Startnummern-Roundel ===== */
+    if (cfg.livery !== false) {
+      var ac = cfg.liveryColor !== undefined ? cfg.liveryColor : 0xf2c400;
+      var matA = new THREE.MeshBasicMaterial({ color: ac });
+      var matB = new THREE.MeshBasicMaterial({ color: 0x101014 });
+      function sideStripe(side, y, hgt, mat) {
+        var b = new THREE.Mesh(new THREE.BoxGeometry(0.02, hgt, L * 0.86), mat);
+        b.position.set(side * W * 0.505, y, 0);
+        return b;
+      }
+      root.add(sideStripe(1, H * 0.62, 0.07, matA));
+      root.add(sideStripe(-1, H * 0.62, 0.07, matA));
+      root.add(sideStripe(1, H * 0.5, 0.05, matB));
+      root.add(sideStripe(-1, H * 0.5, 0.05, matB));
+      var hs = new THREE.Mesh(new THREE.BoxGeometry(W * 0.16, 0.02, L * 0.26), matA);
+      hs.position.set(0, H * 0.9, L * 0.33);
+      root.add(hs);
+      var num = cfg.number !== undefined ? cfg.number : 7;
+      var rMat = new THREE.MeshBasicMaterial({
+        map: TEX.liveryRoundel(num), transparent: true,
+        depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2
+      });
+      [1, -1].forEach(function (side) {
+        var pl = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), rMat);
+        pl.position.set(side * W * 0.515, H * 0.55, -L * 0.02);
+        pl.rotation.y = side > 0 ? Math.PI / 2 : -Math.PI / 2;
+        pl.renderOrder = 2;
+        root.add(pl);
+      });
+      var rr = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7), rMat);
+      rr.rotation.x = -Math.PI / 2;
+      rr.position.set(0, H * 1.5, -L * 0.06);
+      rr.renderOrder = 2;
+      root.add(rr);
+    }
     return root;
   }
 
