@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>CrashCity Selftest</title>
+</head>
+<body>
+<div id="out">läuft…</div>
+<script src="js/vendor/three.min.js?v=6"></script>
+<script src="js/vendor/peerjs.min.js?v=6"></script>
+<script src="js/textures.js?v=6"></script>
+<script src="js/cars.js?v=6"></script>
+<script src="js/fx.js?v=6"></script>
+<script src="js/damage.js?v=6"></script>
+<script src="js/mpnet.js?v=6"></script>
+<script>
+(function () {
+  var out = document.getElementById('out');
+  var results = [];
+  function log(s) { results.push(s); out.textContent = results.join(' | '); }
+  try {
+    // 1) Module vorhanden?
+    log('TEX:' + (typeof window.TEX === 'object'));
+    log('CAR:' + (typeof window.CAR === 'object'));
+    log('FX:' + (typeof window.FX === 'object'));
+    log('DAMAGE:' + (typeof window.DAMAGE === 'object'));
+    log('MP:' + (typeof window.MP === 'object'));
+
+    // 2) Auto bauen + Schaden bis Explosion
+    var scene = new THREE.Scene();
+    var car = window.CAR.buildCar({ paint: 0xb01818 });
+    scene.add(car);
+    var dmg = window.DAMAGE.attach(car, 42);
+    log('carParts:' + Object.keys(car.userData ? {} : {}).length); // noop, nur Strukturtest
+
+    var hits = 0;
+    while (dmg.state.stage < 3 && hits < 500) {
+      window.DAMAGE.applyHit(dmg.state, ['body','hood','doorL','doorR','bumperF','bumperR','glass'][hits % 7], 8);
+      hits++;
+    }
+    log('stage3:' + (dmg.state.stage === 3) + ' hits:' + hits);
+
+    // 3) Explosion über Tick + FX-Debris
+    var exploded = false;
+    for (var t = 0; t < 6; t++) {
+      window.DAMAGE.tick(dmg.state, 1.0, function (st, ev) {
+        if (ev === 'explode') {
+          exploded = true;
+          if (window.FX && FX.debrisBurst) FX.debrisBurst(scene, new THREE.Vector3(0, 0.5, 0), { count: 20 });
+          if (window.FX && FX.flash) FX.flash(scene, new THREE.Vector3(0, 0.5, 0), 2);
+        }
+      });
+    }
+    log('exploded:' + exploded);
+    if (window.FX && FX.counts) log('fxCounts:' + JSON.stringify(FX.counts()));
+
+    // 4) MP-API-Form (kein PeerJS-Netzwerktest headless)
+    log('mpAPI:' + (typeof window.MP.createHost === 'function' && typeof window.MP.joinRoom === 'function'));
+
+    log('DONE');
+    document.title = 'SELFTEST_OK';
+  } catch (e) {
+    log('ERROR:' + (e && e.message));
+    document.title = 'SELFTEST_FAIL';
+  }
+})();
+</script>
+</body>
+</html>

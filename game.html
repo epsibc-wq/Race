@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRASH CITY — Zerstörungs-Racing</title>
+<link rel="stylesheet" href="css/design.css?v=7">
+<style>
+  html, body { height: 100%; overflow: hidden; background: var(--ink); }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .field {
+    background: var(--paper); border: 2px solid var(--ink); font-family: var(--font);
+    font-weight: 700; font-size: 13px; padding: 5px 8px; width: 132px; outline: none;
+    text-transform: uppercase; letter-spacing: 0.08em; border-radius: 0;
+  }
+  /* ---------- MENU ---------- */
+  #menu { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 20; }
+  .menupanel { width: min(460px, 92vw); }
+  .menupanel h1 { font-size: 36px; letter-spacing: -0.03em; padding: 14px 16px 10px; }
+  .menupanel h1 .acc { color: var(--accent); }
+  #roomCodeRow .bignum { font-size: 22px; letter-spacing: 0.3em; color: var(--accent); }
+  #mpStatus { padding: 9px 14px 2px; min-height: 16px; }
+  .credit { padding: 10px 14px 12px; font-size: 10px; font-weight: 800; letter-spacing: 0.22em; color: var(--ink-soft); text-transform: uppercase; }
+  /* ---------- HUD ---------- */
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+  #speedo { position: absolute; left: 14px; bottom: 14px; padding-bottom: 4px; }
+  #speedo .cap { display: block; padding: 9px 12px 5px; }
+  #speed { font-family: var(--num); font-variant-numeric: tabular-nums; font-weight: 900; font-size: 42px; line-height: 0.95; letter-spacing: -0.04em; color: var(--paper); padding: 4px 12px 8px; }
+  #speed .u { font-size: 11px; font-weight: 800; letter-spacing: 0.16em; color: var(--paper-2); margin-left: 5px; }
+  #hpwrap { margin: 8px 10px 7px; height: 10px; background: var(--ink); }
+  #hpbar { height: 100%; width: 100%; background: var(--accent); }
+  #stagerow { padding: 7px 12px; }
+  .stchip { display: inline-block; width: 13px; height: 13px; border: 2px solid var(--ink); background: var(--paper); margin-left: 5px; }
+  #stagenote { padding: 0 12px 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); min-height: 15px; }
+  @keyframes hotflash { 0% { background: var(--warn); } 100% { background: transparent; } }
+  .hotflash { animation: hotflash 0.7s ease-out; }
+  #mapbox { position: absolute; right: 14px; top: 14px; width: 170px; }
+  #mapbox .cap { display: block; padding: 8px 10px 5px; }
+  #minimap { display: block; width: 146px; height: 146px; margin-left: 10px; background: var(--paper-2); }
+  #players { padding: 7px 10px 9px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  #players .me { color: var(--accent); }
+  #hint { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); padding: 6px 14px; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+  #toast { position: absolute; top: 14%; left: 50%; transform: translateX(-50%); padding: 10px 18px; font-size: 15px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0; transition: opacity 0.25s; white-space: nowrap; }
+  #toast::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 6px; background: var(--accent); }
+  #btnExit { position: absolute; left: 14px; top: 14px; pointer-events: auto; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="hud" hidden>
+  <div class="hud-card" id="speedo">
+    <span class="cap">TEMPO</span>
+    <div class="chip-dark"><div id="speed">0<span class="u">KM/H</span></div></div>
+    <div id="hpwrap"><div id="hpbar"></div></div>
+    <div class="rowline" id="stagerow"><span>STAGE</span><span class="val"><span class="stchip" id="st0"></span><span class="stchip" id="st1"></span><span class="stchip" id="st2"></span><span class="stchip" id="st3"></span></span></div>
+    <div id="stagenote"></div>
+  </div>
+  <div class="hud-card" id="mapbox">
+    <span class="cap">KARTE</span>
+    <canvas id="minimap" width="150" height="150"></canvas>
+    <div id="players"></div>
+  </div>
+  <div class="hud-card" id="hint">W/S GAS · A/D LENKEN · SPACE DRIFT · N TAG/NACHT · R NEUSTART</div>
+  <div class="hud-card" id="toast"></div>
+  <button class="btn" id="btnExit">⏻ VERLASSEN</button>
+</div>
+
+<div id="menu">
+  <div class="panel menupanel">
+    <h1>CRASH<span class="acc">CITY</span></h1>
+    <div class="sub">Zerstörungs-Racing · Autos kaputtgehen lassen · P2P-Multiplayer</div>
+    <div class="rows">
+      <div class="rowline"><span>RUFNAME</span><span class="val"><input class="field" id="inpName" maxlength="14" value="Racer"></span></div>
+      <div class="rowline"><span>RAUM-CODE</span><span class="val"><input class="field" id="inpCode" maxlength="8" placeholder="—"></span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;padding:12px 14px 14px">
+      <button class="btn primary" id="bSolo" style="width:100%;padding:11px 16px;font-size:14px">SOLO FAHREN</button>
+      <button class="btn" id="bHost" style="width:100%;padding:11px 16px;font-size:14px">RAUM ERSTELLEN</button>
+      <button class="btn" id="bJoinGo" style="width:100%;padding:11px 16px;font-size:14px">RAUM BEITRETEN</button>
+    </div>
+    <div class="rowline" id="roomCodeRow" hidden style="background:var(--paper)"><span>CODE</span><span class="val bignum" id="roomCode">—</span></div>
+    <div class="sub" id="mpStatus"></div>
+    <div class="credit">MADE BY EPSIMC</div>
+  </div>
+</div>
+
+<script src="js/vendor/three.min.js?v=7"></script>
+<script src="js/vendor/peerjs.min.js?v=7"></script>
+<script src="js/textures.js?v=7"></script>
+<script src="js/cars.js?v=7"></script>
+<script src="js/fx.js?v=7"></script>
+<script src="js/damage.js?v=7"></script>
+<script src="js/mpnet.js?v=7"></script>
+<script src="js/game.js?v=7"></script>
+</body>
+</html>
