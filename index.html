@@ -5,41 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="epsimc">
 <title>CRASH CITY — Material-Lab (made by epsimc)</title>
+<link rel="stylesheet" href="css/design.css?v=1">
 <style>
-  :root{--bg:#0b0d12;--panel:#141821;--line:#232a38;--txt:#e8ebf2;--dim:#8b93a7;--acc:#ff7a1a;--acc2:#37c8ff}
-  *{box-sizing:border-box;margin:0}
-  [hidden]{display:none!important}
-  body{background:var(--bg);color:var(--txt);font-family:system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden}
+  /* Seiten-Layout (Design-Tokens + Komponenten: css/design.css) */
   #gl{position:fixed;inset:0;width:100vw;height:100vh;display:block}
-  #hud{position:fixed;top:10px;left:10px;z-index:5;background:rgba(10,12,18,.82);border:1px solid var(--line);border-radius:10px;padding:10px 14px;max-width:340px}
-  #hud h1{font-size:15px;letter-spacing:.06em}
-  #hud .sub{color:var(--acc);font-size:11px;margin-bottom:8px}
-  #hud button{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:2px;cursor:pointer;font-size:12px}
-  #hud button.on{border-color:var(--acc);color:var(--acc)}
-  #hud .info{color:var(--dim);font-size:11px;margin-top:6px;line-height:1.5}
-  #credit{position:fixed;bottom:8px;right:12px;color:var(--dim);font-size:11px;z-index:5}
+  #hud{position:fixed;top:12px;left:12px;z-index:5;max-width:360px}
+  #hud .btns{padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line)}
+  #hud .info{padding:8px 14px 10px;font-size:11px;font-weight:600;color:var(--ink-soft);border-top:1px solid var(--line);line-height:1.5}
+  #credit{position:fixed;bottom:8px;right:12px;z-index:5;background:var(--ink);color:var(--paper);padding:4px 8px;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas>
 <div id="hud">
-  <h1>CRASH CITY — Material-Lab</h1>
-  <div class="sub">made by epsimc</div>
-  <div>
-    <button id="b-stage" class="on">Schadens-Stufen: 0</button>
-    <button id="b-cycle">Auto zyklus</button>
-    <button id="b-night">Nacht</button>
-    <button id="b-tex">Textur-Grid</button>
-    <button id="b-boom">💥 Knall</button>
+  <div class="panel">
+    <h1>CRASH CITY</h1>
+    <div class="sub">made by epsimc — Material-Lab</div>
+    <div class="btns">
+      <button id="b-stage" class="btn primary">Schadens-Stufen: 0</button>
+      <button id="b-cycle" class="btn">Auto zyklus</button>
+      <button id="b-night" class="btn">Nacht</button>
+      <button id="b-tex" class="btn">Textur-Grid</button>
+      <button id="b-boom" class="btn">💥 Knall</button>
+    </div>
+    <div class="info" id="info">Stage 0 = heil. Stage 1 = stumpfer Lack. Stage 2 = Dellen + Teile ab. Stage 3 = Wrack (Rost, Feuer).</div>
   </div>
-  <div class="info" id="info">Stage 0 = heil. Stage 1 = stumpfer Lack. Stage 2 = Dellen + Teile ab. Stage 3 = Wrack (Rost, Glas weg).</div>
 </div>
 <div id="credit">made by epsimc</div>
 
 <script src="js/vendor/three.min.js?v=4"></script>
 <script src="js/textures.js?v=6"></script>
-<script src="js/cars.js?v=6"></script>
-<script src="js/fx.js?v=6"></script>
-<script src="js/lab.js?v=6"></script>
+<script src="js/cars.js?v=5"></script>
+<script src="js/fx.js?v=5"></script>
+<script src="js/lab.js?v=7"></script>
 </body>
 </html>
